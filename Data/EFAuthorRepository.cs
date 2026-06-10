@@ -17,24 +17,36 @@ namespace Lib.Data
             this.context = context;
         }
 
-        public void Delete(int id)
+        public void Delete(Author author)
         {
-            throw new NotImplementedException();
+            context.Authors.Remove(author);
+            context.SaveChanges();
         }
 
         public IReadOnlyList<Author> GetAll()
         {
-            throw new NotImplementedException();
+           return context.Authors.ToList();
         }
 
         public Author GetById(int id)
         {
-            throw new NotImplementedException();
+            var author = context.Authors.FirstOrDefault(a => a.Id == id);
+            if (author == null)
+                throw new Exception($"Author with id {id} was not found.");
+
+            return author;
         }
 
-        public void Save(Author author)
+        public void Add(Author author)
         {
-            throw new NotImplementedException();
+            context.Authors.Add(author);
+            context.SaveChanges();
+        }
+
+        public void Update(Author author)
+        {
+            context.Authors.Update(author);
+            context.SaveChanges();
         }
     }
 }

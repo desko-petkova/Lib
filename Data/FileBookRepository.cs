@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System;
+﻿using Lib.Data;
 using LibraryManagementV3.Application;
 using LibraryManagementV3.Domain.Entities;
 using LibraryManagementV3.Domain.Enums;
-using Lib.Data;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace LibraryManagementV3.Infrastructure
 {
@@ -17,39 +18,40 @@ namespace LibraryManagementV3.Infrastructure
             this.context = context;
         }
 
-        public void Delete(int id)
+        public void Delete(Book book)
+        { 
+            context.Books.Remove(book);
+            context.SaveChanges();
+        }
+
+        public void Update(Book book)
         {
-            throw new NotImplementedException();
+            context.Books.Update(book);
+            context.SaveChanges();
         }
 
         public IReadOnlyList<Book> GetAll()
         {
-            throw new NotImplementedException();
+            // return context.Books.ToList();
+            return context.Books.Include(b => b.Author).ToList();
         }
 
         public Book GetById(int id)
         {
-            throw new NotImplementedException();
+            var book = context.Books.FirstOrDefault(x => x.Id == id);
+
+            if (book == null) 
+                throw new Exception($"Book with id {id} was not found.");
+
+            return book;
         }
 
-        public void Save(Book book)
+        public void Add(Book book)
         {
-            throw new NotImplementedException();
+            context.Books.Add(book);
+            context.SaveChanges();
         }
 
-        public IReadOnlyList<Book> SearchByAuthor(int authorId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public IReadOnlyList<Book> SearchByGenre(Genre genre)
-        {
-            throw new NotImplementedException();
-        }
-
-        public IReadOnlyList<Book> SearchByTitle(string title)
-        {
-            throw new NotImplementedException();
-        }
+       
     }
 }

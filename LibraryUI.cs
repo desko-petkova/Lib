@@ -1,6 +1,7 @@
-﻿using System;
-using LibraryManagementV3.Application;
+﻿using LibraryManagementV3.Application;
 using LibraryManagementV3.Domain.Enums;
+using System;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace LibraryManagementSystem.ConsoleUI
 {
@@ -75,14 +76,15 @@ namespace LibraryManagementSystem.ConsoleUI
             string title = Console.ReadLine();
 
             Console.Write("Author Id: ");
-            int authorId = int.Parse(Console.ReadLine());
+            if (!int.TryParse(Console.ReadLine(), out int authorId))
+            { Console.WriteLine("Invalid author Id."); Pause(); return; }
 
-            if (!AuthorExists(authorId))
-            {
-                Console.WriteLine("Author does not exist.");
-                Pause();
-                return;
-            }
+            //if (!AuthorExists(authorId))
+            //{
+            //    Console.WriteLine("Author does not exist.");
+            //    Pause();
+            //    return;
+            //}
 
             Console.WriteLine("Genre:");
             foreach (var g in Enum.GetValues(typeof(Genre)))
@@ -108,8 +110,8 @@ namespace LibraryManagementSystem.ConsoleUI
                 Console.WriteLine("Failed to add book.");
                 Console.WriteLine("Reason: " + ex.Message);
             }
-           
-            
+
+
 
             Pause();
         }
@@ -119,34 +121,33 @@ namespace LibraryManagementSystem.ConsoleUI
             Console.Write("Book Id: ");
             int id = int.Parse(Console.ReadLine());
 
-            if (!BookExists(id))
-            {
-                Console.WriteLine("Book does not exist.");
-                Pause();
-                return;
-            }
+            //if (!BookExists(id))
+            //{
+            //    Console.WriteLine("Book does not exist.");
+            //    Pause();
+            //    return;
+            //}
 
             Console.Write("New title: ");
             string title = Console.ReadLine();
 
             Console.Write("New author Id: ");
-            int authorId = int.Parse(Console.ReadLine());
+            if (!int.TryParse(Console.ReadLine(), out int authorId))
+            { Console.WriteLine("Invalid author Id."); Pause(); return; }
 
-            if (!AuthorExists(authorId))
-            {
-                Console.WriteLine("Author does not exist.");
-                Pause();
-                return;
-            }
+            //if (!AuthorExists(authorId))
+            //{
+            //    Console.WriteLine("Author does not exist.");
+            //    Pause();
+            //    return;
+            //}
 
             Console.WriteLine("Genre:");
             foreach (var g in Enum.GetValues(typeof(Genre)))
                 Console.WriteLine($"{(int)g}. {g}");
 
             Console.Write("Choose genre: ");
-            int genre = int.Parse(Console.ReadLine());
-
-            if (!GenreExists(genre))
+            if (!int.TryParse(Console.ReadLine(), out int genre) || !GenreExists(genre))
             {
                 Console.WriteLine("Genre does not exist.");
                 Pause();
@@ -170,14 +171,15 @@ namespace LibraryManagementSystem.ConsoleUI
         private void DeleteBook()
         {
             Console.Write("Book Id: ");
-            int id = int.Parse(Console.ReadLine());
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            { Console.WriteLine("Book Id must be number."); Pause(); return; }
 
-            if (!BookExists(id))
-            {
-                Console.WriteLine("Book does not exist.");
-                Pause();
-                return;
-            }
+            //if (!BookExists(id))
+            //{
+            //    Console.WriteLine("Book does not exist.");
+            //    Pause();
+            //    return;
+            //}
 
             try
             {
@@ -209,21 +211,15 @@ namespace LibraryManagementSystem.ConsoleUI
                     string title = Console.ReadLine();
                     var byTitle = service.SearchByTitle(title);
                     foreach (var b in byTitle)
-                        Console.WriteLine($"{b.Id} | {b.Title} | {b.AuthorId} | {b.Genre}");
+                        Console.WriteLine($"{b.Id} | {b.Title} | {b.Author.Name} | {b.Genre}");
                     break;
 
                 case "2":
-                    Console.Write("Author Id: ");
-                    int authorId = int.Parse(Console.ReadLine());
+                    Console.Write("Author Name: ");
+                    string authorName = Console.ReadLine();
 
-                    if (!AuthorExists(authorId))
-                    {
-                        Console.WriteLine("Author does not exist.");
-                        Pause();
-                        return;
-                    }
 
-                    var byAuthor = service.SearchByAuthor(authorId);
+                    var byAuthor = service.SearchByAuthor(authorName);
                     foreach (var b in byAuthor)
                         Console.WriteLine($"{b.Id} | {b.Title} | {b.AuthorId} | {b.Genre}");
                     break;
@@ -234,19 +230,14 @@ namespace LibraryManagementSystem.ConsoleUI
                         Console.WriteLine($"{(int)g}. {g}");
 
                     Console.Write("Choose: ");
-                    int genre = int.Parse(Console.ReadLine());
-
-                    if (!GenreExists(genre))
-                    {
-                        Console.WriteLine("Genre does not exist.");
-                        Pause();
-                        return;
-                    }
+                    if (!int.TryParse(Console.ReadLine(), out int genre) || !GenreExists(genre))
+                    { Console.WriteLine("Invalid genre."); Pause(); return; }
 
                     var byGenre = service.SearchByGenre((Genre)genre);
                     foreach (var b in byGenre)
                         Console.WriteLine($"{b.Id} | {b.Title} | {b.AuthorId} | {b.Genre}");
                     break;
+                default: Console.WriteLine("Invalid choice."); break;
             }
 
             Pause();
@@ -542,41 +533,70 @@ namespace LibraryManagementSystem.ConsoleUI
                 case "1":
                     Console.Write("Name: ");
                     string name = Console.ReadLine();
-                    service.AddAuthor(name);
-                    Console.WriteLine("Author added!");
+                    try
+                    {
+                        service.AddAuthor(name);
+                        Console.WriteLine("Author added!");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("Failed to add author.");
+                        Console.WriteLine("Reason: " + ex.Message);
+                    }
+                    
                     break;
 
                 case "2":
                     Console.Write("Author Id: ");
-                    int id = int.Parse(Console.ReadLine());
+                    if (!int.TryParse(Console.ReadLine(), out int editId))
+                    { Console.WriteLine("Invalid author Id."); break; }
 
-                    if (!AuthorExists(id))
-                    {
-                        Console.WriteLine("Author does not exist.");
-                        Pause();
-                        return;
-                    }
+                    //if (!AuthorExists(id))
+                    //{
+                    //    Console.WriteLine("Author does not exist.");
+                    //    Pause();
+                    //    return;
+                    //}
 
                     Console.Write("New name: ");
                     string newName = Console.ReadLine();
-                    service.EditAuthor(id, newName);
-                    Console.WriteLine("Author updated!");
+                    try
+                    {
+                        service.EditAuthor(editId, newName);
+                        Console.WriteLine("Author updated!");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("Failed to updated author.");
+                        Console.WriteLine("Reason: " + ex.Message);
+                    }
+                    
                     break;
 
                 case "3":
                     Console.Write("Author Id: ");
-                    int delId = int.Parse(Console.ReadLine());
+                    if (!int.TryParse(Console.ReadLine(), out int delId))
+                    { Console.WriteLine("Author Id must be number."); break; }
 
-                    if (!AuthorExists(delId))
+                    //if (!AuthorExists(delId))
+                    //{
+                    //    Console.WriteLine("Author does not exist.");
+                    //    Pause();
+                    //    return;
+                    //}
+
+                    try
                     {
-                        Console.WriteLine("Author does not exist.");
-                        Pause();
-                        return;
+                        service.DeleteAuthor(delId);
+                        Console.WriteLine("Author deleted!");
                     }
-
-                    service.DeleteAuthor(delId);
-                    Console.WriteLine("Author deleted!");
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("Failed to delete author.");
+                        Console.WriteLine("Reason: " + ex.Message);
+                    }
                     break;
+                default: Console.WriteLine("Invalid choice."); break;
             }
 
             Pause();
@@ -600,18 +620,18 @@ namespace LibraryManagementSystem.ConsoleUI
             }
         }
 
-        private bool AuthorExists(int id)
-        {
-            try
-            {
-                service.SearchByAuthor(id);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        //private bool AuthorExists(int id)
+        //{
+        //    try
+        //    {
+        //        service.SearchByAuthor(id);
+        //        return true;
+        //    }
+        //    catch
+        //    {
+        //        return false;
+        //    }
+        //}
 
         private bool MemberExists(int id)
         {

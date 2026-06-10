@@ -13,12 +13,11 @@ namespace LibraryManagementV3.Domain.Entities
         public DateTime LoanDate { get; private set; }
         public DateTime? ReturnDate { get; private set; }
         public LoanStatus Status { get; private set; }
+        public Book Book { get; private set; } = null!;
+        public Member Member { get; private set; } = null!;
 
-        public Loan(int id, int bookId, int memberId, DateTime loanDate)
+        public Loan(int bookId, int memberId, DateTime loanDate)
         {
-            if (id < 0) throw new ArgumentException("Id must be positive");
-
-            Id = id;
             BookId = bookId;
             MemberId = memberId;
             LoanDate = loanDate;

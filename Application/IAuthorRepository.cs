@@ -7,7 +7,8 @@ namespace LibraryManagementV3.Application
     {
         IReadOnlyList<Author> GetAll();
         Author GetById(int id);
-        void Save(Author author);
-        void Delete(int id);
+        void Add(Author author);
+        void Update(Author author);
+        void Delete(Author author);
     }
 }

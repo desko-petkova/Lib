@@ -7,13 +7,20 @@ namespace LibraryManagementV3.Domain.Entities
         public int Id { get; private set; }
         public string Name { get; private set; } = string.Empty;
 
-        public Author(int id, string name)
-        {
-            if (id < 0) throw new ArgumentException("Id must be positive");
-            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Name is required");
+        public ICollection<Book> Books { get; private set; } = new List<Book>();//навигационно свойство
 
-            Id = id;
+        public Author(string name)
+        {   
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Name is required"); 
             Name = name;
+        }
+
+        public void ChangeName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Author name is required.", nameof(name));
+
+            Name = name.Trim();
         }
     }
 }

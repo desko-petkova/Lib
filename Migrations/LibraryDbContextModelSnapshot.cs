@@ -62,6 +62,8 @@ namespace Lib.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AuthorId");
+
                     b.ToTable("Books");
                 });
 
@@ -89,6 +91,10 @@ namespace Lib.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("MemberId");
 
                     b.ToTable("Loans");
                 });
@@ -129,7 +135,79 @@ namespace Lib.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("MemberId");
+
                     b.ToTable("Reservations");
+                });
+
+            modelBuilder.Entity("LibraryManagementV3.Domain.Entities.Book", b =>
+                {
+                    b.HasOne("LibraryManagementV3.Domain.Entities.Author", "Author")
+                        .WithMany("Books")
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("LibraryManagementV3.Domain.Entities.Loan", b =>
+                {
+                    b.HasOne("LibraryManagementV3.Domain.Entities.Book", "Book")
+                        .WithMany("Loans")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LibraryManagementV3.Domain.Entities.Member", "Member")
+                        .WithMany("Loans")
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("LibraryManagementV3.Domain.Entities.Reservation", b =>
+                {
+                    b.HasOne("LibraryManagementV3.Domain.Entities.Book", "Book")
+                        .WithMany("Reservations")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LibraryManagementV3.Domain.Entities.Member", "Member")
+                        .WithMany("Reservations")
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("LibraryManagementV3.Domain.Entities.Author", b =>
+                {
+                    b.Navigation("Books");
+                });
+
+            modelBuilder.Entity("LibraryManagementV3.Domain.Entities.Book", b =>
+                {
+                    b.Navigation("Loans");
+
+                    b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("LibraryManagementV3.Domain.Entities.Member", b =>
+                {
+                    b.Navigation("Loans");
+
+                    b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618
         }

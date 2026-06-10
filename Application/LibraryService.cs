@@ -31,48 +31,75 @@ namespace LibraryManagementV3.Application
         // 1. Add new book
         public void AddBook(string title, int authorId, Genre genre)
         {
-            var book = new Book(0, title, authorId, genre);
-            bookRepo.Save(book);
+            var book = new Book(title, authorId, genre);
+            var author = authorRepo.GetById(authorId);
+
+            bookRepo.Add(book);
         }
 
         // 2. Edit book
         public void EditBook(int id, string title, int authorId, Genre genre)
         {
             var book = bookRepo.GetById(id);
-            var updated = new Book(id, title, authorId, genre);
-            if (!book.IsAvailable) updated.MarkAsBorrowed();
-            bookRepo.Save(updated);
+            var author = authorRepo.GetById(authorId);      
+
+
+            book.Edit(title, authorId, genre);
+
+            bookRepo.Update(book);
         }
 
         // 3. Delete book
         public void DeleteBook(int id)
         {
-            bookRepo.Delete(id);
+            var book = bookRepo.GetById(id);
+            bookRepo.Delete(book);
         }
 
-        // 4. Search by title
-        public IReadOnlyList<Book> SearchByTitle(string title)
-            => bookRepo.SearchByTitle(title);
+        // 4. Филтри
+        public IReadOnlyList<Book> SearchByAuthor(string authorName)
+        {
+            // return bookRepo.GetAll().Where(b => b.AuthorId == authorId).ToList();
+            if (string.IsNullOrWhiteSpace(authorName))
+                return Array.Empty<Book>();
 
-        // 5. Search by author
-        public IReadOnlyList<Book> SearchByAuthor(int authorId)
-            => bookRepo.SearchByAuthor(authorId);
+            string searchedName = authorName.Trim();
 
-        // 6. Search by genre
+            return bookRepo.GetAll()
+                .Where(b => b.Author != null &&
+                            b.Author.Name.Contains(
+                                searchedName,
+                                StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
         public IReadOnlyList<Book> SearchByGenre(Genre genre)
-            => bookRepo.SearchByGenre(genre);
+        {
+            return bookRepo.GetAll().Where(b => b.Genre == genre).ToList();
+        }
+
+        public IReadOnlyList<Book> SearchByTitle(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title)) return Array.Empty<Book>();
+
+            return bookRepo.GetAll()
+                .Where(b => b.Title.Contains(
+                    title.Trim(),
+                    StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
 
         // 7. Register member
         public void AddMember(string name)
         {
-            var member = new Member(0, name);
+            var member = new Member(name);
             memberRepo.Save(member);
         }
 
         // 8. Edit member
         public void EditMember(int id, string name)
         {
-            var updated = new Member(id, name);
+            var updated = new Member(name);
             memberRepo.Save(updated);
         }
 
@@ -84,9 +111,9 @@ namespace LibraryManagementV3.Application
                 throw new Exception("Book is not available.");
 
             book.MarkAsBorrowed();
-            bookRepo.Save(book);
+            bookRepo.Update(book);
 
-            var loan = new Loan(0, bookId, memberId, DateTime.Now);
+            var loan = new Loan(bookId, memberId, DateTime.Now);
             loanRepo.Save(loan);
         }
 
@@ -99,7 +126,7 @@ namespace LibraryManagementV3.Application
 
             var book = bookRepo.GetById(loan.BookId);
             book.MarkAsReturned();
-            bookRepo.Save(book);
+            bookRepo.Update(book);
         }
 
         // 11. Check availability
@@ -124,7 +151,7 @@ namespace LibraryManagementV3.Application
         // 13. Create reservation
         public void ReserveBook(int bookId, int memberId)
         {
-            var reservation = new Reservation(0, bookId, memberId, DateTime.Now);
+            var reservation = new Reservation(bookId, memberId, DateTime.Now);
             reservationRepo.Save(reservation);
         }
 
@@ -175,17 +202,22 @@ namespace LibraryManagementV3.Application
         // 20. CRUD Authors
         public void AddAuthor(string name)
         {
-            authorRepo.Save(new Author(0, name));
+            authorRepo.Add(new Author(name));
         }
 
         public void EditAuthor(int id, string name)
         {
-            authorRepo.Save(new Author(id, name));
+            var author = authorRepo.GetById(id);
+
+            author.ChangeName(name);
+
+            authorRepo.Update(author);
         }
 
         public void DeleteAuthor(int id)
         {
-            authorRepo.Delete(id);
+            var author = authorRepo.GetById(id);
+            authorRepo.Delete(author);
         }
     }
 }
