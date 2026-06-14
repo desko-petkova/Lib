@@ -118,6 +118,12 @@ namespace LibraryManagementSystem.ConsoleUI
 
         private void EditBook()
         {
+            var books = service.GetAllBooks();
+            foreach (var book in books)
+            {
+                Console.WriteLine($"{book.Id}. {book.Title}\t| {book.Author.Name}({book.AuthorId})");
+            }
+
             Console.Write("Book Id: ");
             int id = int.Parse(Console.ReadLine());
 
@@ -127,6 +133,7 @@ namespace LibraryManagementSystem.ConsoleUI
             //    Pause();
             //    return;
             //}
+            
 
             Console.Write("New title: ");
             string title = Console.ReadLine();

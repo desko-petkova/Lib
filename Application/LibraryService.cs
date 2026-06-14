@@ -27,7 +27,10 @@ namespace LibraryManagementV3.Application
             this.loanRepo = loanRepo;
             this.reservationRepo = reservationRepo;
         }
-
+        public IReadOnlyList<Book> GetAllBooks()
+        {
+            return bookRepo.GetAll();
+        }
         // 1. Add new book
         public void AddBook(string title, int authorId, Genre genre)
         {

@@ -7,11 +7,11 @@ using Lib.Data;
 
 namespace LibraryManagementV3.Infrastructure
 {
-    public class FileLoanRepository : ILoanRepository
+    public class EfLoanRepository : ILoanRepository
     {
         private LibraryDbContext context;
 
-        public FileLoanRepository(LibraryDbContext context)
+        public EfLoanRepository(LibraryDbContext context)
         {
             this.context = context;
         }

@@ -8,11 +8,11 @@ using System.Threading.Tasks;
 
 namespace Lib.Data
 {
-    public class EFAuthorRepository : IAuthorRepository
+    public class EfAuthorRepository : IAuthorRepository
     {
         private LibraryDbContext context;
 
-        public EFAuthorRepository(LibraryDbContext context)
+        public EfAuthorRepository(LibraryDbContext context)
         {
             this.context = context;
         }

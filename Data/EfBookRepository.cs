@@ -9,11 +9,11 @@ using System.Linq;
 
 namespace LibraryManagementV3.Infrastructure
 {
-    public class FileBookRepository : IBookRepository
+    public class EfBookRepository : IBookRepository
     {
         private LibraryDbContext context;
 
-        public FileBookRepository(LibraryDbContext context)
+        public EfBookRepository(LibraryDbContext context)
         {
             this.context = context;
         }

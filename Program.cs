@@ -15,15 +15,15 @@ namespace Lib
 
             var options = new DbContextOptionsBuilder<LibraryDbContext>()
                .UseSqlServer(
-                    "Server=(localdb)\\MSSQLLocalDB;Database=LibraryDb;Trusted_Connection=True;TrustServerCertificate=True;")
+                    "Server=(localdb)\\MSSQLLocalDB;Database=LibraryDb;TrustServerCertificate=True;Integrated Security = True;")
                .Options;
 
             var context = new LibraryDbContext(options);
-            IBookRepository bookRepo = new FileBookRepository(context);
-            IAuthorRepository authorRepo = new EFAuthorRepository(context);
-            IMemberRepository memberRepo = new FileMemberRepository(context);
-            ILoanRepository loanRepo = new FileLoanRepository(context);
-            IReservationRepository reservationRepo = new FileReservationRepository(context);
+            IBookRepository bookRepo = new EfBookRepository(context);
+            IAuthorRepository authorRepo = new EfAuthorRepository(context);
+            IMemberRepository memberRepo = new EfMemberRepository(context);
+            ILoanRepository loanRepo = new EfLoanRepository(context);
+            IReservationRepository reservationRepo = new EfReservationRepository(context);
 
            
 

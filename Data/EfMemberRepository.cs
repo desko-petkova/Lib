@@ -1,16 +1,17 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Lib.Data;
+using System;
 using LibraryManagementV3.Application;
 using LibraryManagementV3.Domain.Entities;
+using Lib.Data;
 
 namespace LibraryManagementV3.Infrastructure
 {
-    public class FileReservationRepository : IReservationRepository
+    public class EfMemberRepository : IMemberRepository
     {
         private LibraryDbContext context;
 
-        public FileReservationRepository(LibraryDbContext context)
+        public EfMemberRepository(LibraryDbContext context)
         {
             this.context = context;
         }
@@ -20,22 +21,17 @@ namespace LibraryManagementV3.Infrastructure
             throw new NotImplementedException();
         }
 
-        public IReadOnlyList<Reservation> GetAll()
+        public IReadOnlyList<Member> GetAll()
         {
             throw new NotImplementedException();
         }
 
-        public IReadOnlyList<Reservation> GetByBook(int bookId)
+        public Member GetById(int id)
         {
             throw new NotImplementedException();
         }
 
-        public IReadOnlyList<Reservation> GetByMember(int memberId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Save(Reservation reservation)
+        public void Save(Member member)
         {
             throw new NotImplementedException();
         }
